@@ -279,7 +279,7 @@ function updLeaf(t){const f=flip,th=f.th,sn=Math.sin(th),c=f.c*f.dir,du=W/LN,w0=
  if(shMesh.visible){shMesh.scale.set(dir*w,H,1);shMesh.position.set(X+dir*w/2,CT+Math.max(TL,TR)+.03,0);shMat.opacity=.42*Math.pow(sn2,.7)}}
 const can=d=>d>0?spread<P.length/2-1:spread>0;
 function leafFor(d){const s=spread;return d>0?{dir:d,F:P[2*s+1],B:P[2*s+2],L:P[2*s],R:P[2*s+3],th:0,c:-.9}:{dir:d,F:P[2*s-1],B:P[2*s],L:P[2*s-2],R:P[2*s+1],th:Math.PI,c:-.9}}
-function begin(d){flip=leafFor(d);setMap(leafF.material,flip.F);setMap(leafB.material,back(flip.B));applyStatic();leafF.visible=leafB.visible=true}
+function begin(d){flip=leafFor(d);setMap(leafF.material,flip.F);setMap(leafB.material,back(flip.B));updLeaf(performance.now()/1000);applyStatic();leafF.visible=leafB.visible=true}
 function finish(now,ok){const f=flip,target=ok?(f.dir>0?Math.PI:0):(f.dir>0?0:Math.PI),dist=Math.abs(target-f.th)/Math.PI;f.drag=false;
  if(ok)sound(Math.max(.3,Math.max(.2,dist)*st.speed));f.anim={a:f.th,b:target,t:now,d:Math.max(.2,dist)*st.speed*1000,end:n=>{if(ok)spread+=f.dir;flip=null;leafF.visible=leafB.visible=shMesh.visible=false;applyStatic();build();count();nextAt=n+700}}}
 function go(d){if(flip||!can(d))return;begin(d);finish(performance.now(),true)}
