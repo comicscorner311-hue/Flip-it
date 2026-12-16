@@ -27,6 +27,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3176352762754844"
+     crossorigin="anonymous"></script>
 </head>
 <body>
 <style>
@@ -489,16 +491,16 @@ samples();buildPages();thumbs();$('#load').remove();window.__sbReady=true;resize
    ===================================================================== */
 const ADS={
   rewardedUnit:'',     // Google Ad Manager rewarded ad unit path, e.g. '/1234567/sketchbook_rewarded'
-  adsenseClient:'',    // AdSense publisher id, e.g. 'ca-pub-1234567890123456'
+  adsenseClient:'ca-pub-3176352762754844',    // AdSense publisher id, e.g. 'ca-pub-1234567890123456'
   panelSlot:''         // AdSense display ad slot id for the side panel, e.g. '1234567890'
 };
 
 /* ---------- panel ad (always-on display ad) ---------- */
 (function panelAd(){const box=$('#panelAd');
- if(ADS.adsenseClient&&ADS.panelSlot){const s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+ADS.adsenseClient;document.head.appendChild(s);
+ if(ADS.adsenseClient&&ADS.panelSlot){ /* AdSense script is already loaded in <head> */
   box.innerHTML=`<ins class="adsbygoogle" style="display:block" data-ad-client="${ADS.adsenseClient}" data-ad-slot="${ADS.panelSlot}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
   (window.adsbygoogle=window.adsbygoogle||[]).push({});box.classList.add('live')}
- else box.innerHTML='<span>Ad space</span>'})();
+ else box.hidden=true})();
 
 /* ---------- rewarded ad before download ---------- */
 function rewarded(){return new Promise(resolve=>{ // resolves 'granted' | 'closed' | 'nofill'
