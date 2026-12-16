@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- Google tag -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TL835ZJW"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Flip It: free sketchbook flip-through video maker</title>
@@ -428,13 +435,14 @@ function recRenderer(fw,fh){if(!rren){rren=new THREE.WebGLRenderer({antialias:tr
 function recFrame(now){const[fw,fh]=FMT[rc.fmt],envM=scene.environment;fitRcam(fw/fh);scene.environment=envRec;rren.render(scene,rcam);scene.environment=envM;
  const s=Math.floor((now-recT)/1000),txt=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;if($('#rect').textContent!=txt)$('#rect').textContent=txt}
 function pickMime(){if(!window.MediaRecorder)return'';return['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})||''}
-function startRec(){ensureAudio();if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){toast('Video recording isn’t supported in this browser. Try Chrome, Edge or Safari.');return false}
+function startRec(){ensureAudio();try{gtag('event','video_record_start')}catch(e){};if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){toast('Video recording isn’t supported in this browser. Try Chrome, Edge or Safari.');return false}
  const[fw,fh]=FMT[st.fmt];rc=recRenderer(fw,fh);rc.fmt=st.fmt;recFrame(performance.now());
  const sm=rc.captureStream(30);if(st.snd&&dest){const tr=dest.stream.getAudioTracks()[0];if(tr)sm.addTrack(tr)}
  mime=pickMime();let r;try{r=new MediaRecorder(sm,mime?{mimeType:mime,videoBitsPerSecond:18e6}:{})}catch(e){try{r=new MediaRecorder(sm)}catch(e2){toast('Couldn’t start recording here.');return false}}
  chunks=[];recT=performance.now();r.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};r.onstop=recDone;recT=performance.now();rec=r;r.start(200);ui();return true}
 function stopRec(){if(rec&&rec.state!='inactive')rec.stop()}
-function recDone(){lastType=(rec&&rec.mimeType)||mime||'video/webm';lastBlob=new Blob(chunks,{type:lastType});rec=null;ui();
+function recDone(){try{gtag('event','video_recorded')}catch(e){};return recDone_.apply(this,arguments)}
+function recDone_(){lastType=(rec&&rec.mimeType)||mime||'video/webm';lastBlob=new Blob(chunks,{type:lastType});rec=null;ui();
  const v=$('#vid');if(v.src)URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(lastBlob);
  $('#dsave').hidden=false;$('#dmsg').textContent=`${(lastBlob.size/1048576).toFixed(1)} MB · ${lastType.includes('mp4')?'MP4':'WebM'} · ${rc.fmt}`;
  $('#dlg').hidden=false;v.play().catch(()=>{})}
@@ -519,7 +527,7 @@ function rewarded(){return new Promise(resolve=>{ // resolves 'granted' | 'close
 function placeholderAd(resolve){const m=$('#fakead'),c=m.querySelector('b');let n=5;m.hidden=false;c.textContent=n;
  const t=setInterval(()=>{n--;c.textContent=n;if(n<=0){clearInterval(t);m.hidden=true;resolve('granted')}},1000);
  m.querySelector('button').onclick=()=>{clearInterval(t);m.hidden=true;resolve('closed')}}
-function downloadNow(){const ext=lastType.includes('mp4')?'mp4':'webm',a=document.createElement('a');a.href=URL.createObjectURL(lastBlob);a.download=`sketchbook-flip.${ext}`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);$('#dmsg').textContent='Downloaded. Thanks for supporting the free app!'}
+function downloadNow(){try{gtag('event','video_download',{format:(document.getElementById('fmt')||{}).value||''})}catch(e){};const ext=lastType.includes('mp4')?'mp4':'webm',a=document.createElement('a');a.href=URL.createObjectURL(lastBlob);a.download=`sketchbook-flip.${ext}`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);$('#dmsg').textContent='Downloaded. Thanks for supporting the free app!'}
 $('#dsave').onclick=async()=>{if(!lastBlob)return;$('#dsave').disabled=true;$('#dmsg').textContent='Loading a short ad…';
  const r=await rewarded();$('#dsave').disabled=false;
  if(r=='closed'){$('#dmsg').textContent='The download unlocks when the ad finishes. Tap the button to try again.';return}
